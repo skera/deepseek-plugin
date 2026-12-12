@@ -1,0 +1,11 @@
+{
+  "name": "deepseek-plugin",
+  "private": true,
+  "type": "module",
+  "description": "DSH plugin collection: a GitHub-hosted plugin market plus the plugins themselves",
+  "scripts": {
+    "market": "node scripts/market-index.mjs",
+    "market:check": "node scripts/market-index.mjs --check",
+    "check": "node scripts/check.mjs"
+  }
+}

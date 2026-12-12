@@ -1,0 +1,3 @@
+- insert:
+    - id: think-graph
+      name: '@local/dsh-think-graph'

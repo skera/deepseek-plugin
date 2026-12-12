@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Thinking graph",
+    "description": "Adds a Thinking graph tab beside Chat and Trajectory that draws each model round as one node of a layered operator graph. A node reads goal → thinking → the direction it chose for the next round → its `attr` line, where every executed tool is an attribute of that round (`read=ok grep=ok`) rather than a step of its own; the inspector expands each attribute into intent, tool, arguments, state and result. The question, the final answer, failed turns and compactions frame the chain. A round that delegates to a subagent gets a fenced collection in its own lane below the rounds, showing the child's name, mode, task and report, with Open subagent to continue in that child Session. Click a node for the full detail; drag to pan, ⌘/Ctrl + wheel to zoom, Fit to reframe. The view reads only the current Session's loaded Chat snapshot and subagent catalog in the page, sends nothing anywhere, and needs no Host plugin; new rounds appear as the model streams."
+  }
+}
