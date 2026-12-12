@@ -135,7 +135,7 @@ git add market/index.json && git commit -m "chore(market): index 1.6.9" && git p
 npm run verify
 ```
 
-`npm run check` 会做：JS 语法、清单字段、双语 meta 键一致性、图标存在、market 索引校验。
+`npm run check` 会做：JS 语法、清单字段、双语 meta 键一致性、图标存在、market 索引校验（有 DSH 运行时则用官方校验器，普通 node 下退化为格式自检）。
 
 ### 已知限制
 

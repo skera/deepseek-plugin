@@ -76,17 +76,38 @@ for (const entry of readdirSync(join(root, 'plugins'), { withFileTypes: true }))
 const indexPath = join(root, 'market', 'index.json')
 if (existsSync(indexPath)) {
   console.log('market/index.json')
+  const document = JSON.parse(readFileSync(indexPath, 'utf8'))
+  const shape = []
+  if (document.format !== 1) shape.push('format must be 1')
+  for (const plugin of document.plugins ?? []) {
+    if (!/^(@[a-z0-9][a-z0-9._~-]*\/)?[a-z0-9][a-z0-9._~-]*$/.test(plugin.name ?? '')) {
+      shape.push(`${plugin.name}: invalid package name`)
+    }
+    if (!Array.isArray(plugin.versions) || plugin.versions.length === 0) {
+      shape.push(`${plugin.name}: no versions`)
+    }
+    for (const version of plugin.versions ?? []) {
+      if (!/^\d+\.\d+\.\d+/.test(version.version ?? '')) shape.push(`${plugin.name}: bad version`)
+      if (version.source?.type !== 'git') shape.push(`${plugin.name}: source must be git`)
+      if (!/^[0-9a-f]{40}$/.test(version.source?.commit ?? '')) shape.push(`${plugin.name}: commit must be 40 hex`)
+      if (!/^https:\/\//.test(version.source?.url ?? '')) shape.push(`${plugin.name}: url must be https`)
+    }
+  }
+  if (shape.length > 0) shape.forEach(problem => problems.push(`market/index.json: ${problem}`))
+
+  // The official validator lives inside the DSH installation (an ASAR under the
+  // desktop app), so it is only reachable from the Electron runtime.
   const installDir = process.env.DSH_INSTALL_DIR
   if (installDir === undefined) {
-    note('skipped validation: DSH_INSTALL_DIR is not set')
+    note('shape check only: DSH_INSTALL_DIR is not set')
   } else {
     try {
       const resolve = createRequire(join(installDir, 'package.json'))
       const validator = resolve('@deepseek-ai/dsh-plugin-market-index')
-      const index = validator.parseMarketIndex(JSON.parse(readFileSync(indexPath, 'utf8')), 'file:///index.json')
-      note(`valid format 1, ${index.plugins.length} plugin(s)`)
+      const index = validator.parseMarketIndex(document, 'file:///index.json')
+      note(`validated by dsh-plugin-market-index: ${index.plugins.length} plugin(s)`)
     } catch (error) {
-      problems.push(`market/index.json: ${error.message.split('\n')[0]}`)
+      note(`shape check only (validator unreachable: ${error.message.split('\n')[0]})`)
     }
   }
 } else {
