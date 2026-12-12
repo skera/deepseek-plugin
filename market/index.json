@@ -1,0 +1,65 @@
+{
+  "format": 1,
+  "title": {
+    "en": "skera’s DeepSeek plugins",
+    "zh": "skera 的 DeepSeek 插件集"
+  },
+  "description": {
+    "en": "DSH bundles maintained by skera. Add this index to Discover to install and update them.",
+    "zh": "skera 维护的 DSH 插件集。在 Discover 里添加这个索引即可安装与升级。"
+  },
+  "metadata": {
+    "categories": {
+      "ui": {
+        "title": {
+          "en": "Interface",
+          "zh": "界面"
+        }
+      }
+    },
+    "labels": {},
+    "sortKeys": {}
+  },
+  "plugins": [
+    {
+      "name": "@local/dsh-think-graph",
+      "title": {
+        "en": "Thinking graph",
+        "zh": "思考图谱"
+      },
+      "description": {
+        "en": "Adds a Thinking graph tab beside Chat and Trajectory that draws each model round as one node of a layered operator graph. A node reads goal → thinking → the direction it chose for the next round → its `attr` line, where every executed tool is an attribute of that round (`read=ok grep=ok`) rather than a step of its own; the inspector expands each attribute into intent, tool, arguments, state and result. The question, the final answer, failed turns and compactions frame the chain. A round that delegates to a subagent gets a fenced collection in its own lane below the rounds, showing the child's name, mode, task and report, with Open subagent to continue in that child Session. Click a node for the full detail; drag to pan, ⌘/Ctrl + wheel to zoom, Fit to reframe. The view reads only the current Session's loaded Chat snapshot and subagent catalog in the page, sends nothing anywhere, and needs no Host plugin; new rounds appear as the model streams.",
+        "zh": "在对话的「Chat / Trajectory」旁新增「思考图谱」页签：模型的每一轮就是一个节点，按「目标 → 思考 → 本轮选定的方向 → attr」的顺序读取，其中执行的每个工具都是这一轮的属性（`read=ok grep=ok`），而不是独立步骤；详情里每个属性展开为意图、工具名、参数、状态与原始结果。问题、最终答复、失败回合与上下文压缩把整条链串起来。发生子代理委派的那一轮，会在轮次图下方单独圈出一块带背景的区域，显示子代理的名字、模式、任务与返回的报告，并可「打开子会话」继续看它自己的轮次。点击节点查看完整信息；拖动平移、⌘/Ctrl+滚轮缩放、「适应」一键归位。视图只读取本页当前会话已加载的对话快照与子代理清单，不向任何地方发送数据，也不需要 Host 插件；模型流式输出时新轮次会实时出现。"
+      },
+      "icon": "https://raw.githubusercontent.com/skera/deepseek-plugin/main/plugins/dsh-think-graph/icon.svg",
+      "author": "skera",
+      "repository": {
+        "url": "https://github.com/skera/deepseek-plugin",
+        "directory": "plugins/dsh-think-graph"
+      },
+      "metadata": {
+        "category": "ui",
+        "keywords": [
+          "dsh",
+          "plugin",
+          "ui"
+        ],
+        "labels": [],
+        "sortKeys": {}
+      },
+      "versions": [
+        {
+          "version": "1.6.8",
+          "publishTimestamp": 1797044608,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/skera/deepseek-plugin",
+            "commit": "30a884ab582f47583ec236438a63433889956738",
+            "path": "plugins/dsh-think-graph"
+          },
+          "engines": {}
+        }
+      ]
+    }
+  ]
+}
