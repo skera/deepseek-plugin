@@ -99,8 +99,46 @@ node scripts/verify-market.mjs --install
 
 Market 与 ②实际上用的是同一个 spec：`marketInstallTarget()` 生成的正是 `git+https://…git#<commit>&path:/plugins/<name>`。
 
-## 开发调试（当前约定）
+## 开发调试（方案 A：工作区开发 + 人工同步）
 
-- 源码在仓库里，通过 **link 安装**到 profile（`link:` 指向本目录的 `plugins/<name>`），改完在 Plugins 里关/开条目即可重载；
-- 人工同步 + 人工 push（暂不接 CI 自动发布）；
-- 纯逻辑校验：`node scripts/market-index.mjs --check` / `node scripts/verify-market.mjs`；插件自身的断言脚本可放到 `scripts/check.mjs`（见下）。
+**唯一真源是工作区**，本仓库只做分发：
+
+| 位置 | 角色 |
+|---|---|
+| `~/deepseek/开发/dsh-think-graph` | 开发目录；profile 里 `link:` 到它，改完在 Plugins 里关/开条目即可生效 |
+| `~/github/deepseek-plugin/plugins/dsh-think-graph` | 分发副本；market 索引钉的就是这里的提交 |
+
+同步一条命令，先看差异再复制：
+
+```bash
+npm run sync:check     # 只报告差异，不一致时 exit 1
+npm run sync           # 把工作区那份复制进 plugins/<name>/
+```
+
+### 发版流程
+
+```bash
+# 1. 工作区里改插件并验证（关/开插件条目看效果）
+# 2. 升版本
+vim ~/deepseek/开发/dsh-think-graph/package.json     # 1.6.8 → 1.6.9
+
+# 3. 同步并提交
+npm run sync:check && npm run sync
+npm run check
+git add -A && git commit -m "feat(think-graph): 1.6.9" && git push
+
+# 4. 生成索引（钉当前 HEAD 的 40 位 commit）并推送
+npm run market
+git add market/index.json && git commit -m "chore(market): index 1.6.9" && git push
+
+# 5. 端到端验证（真装一遍）
+npm run verify
+```
+
+`npm run check` 会做：JS 语法、清单字段、双语 meta 键一致性、图标存在、market 索引校验。
+
+### 已知限制
+
+- 索引钉死 commit，所以**必须先 push 插件、再生成索引**（`npm run market` 会拒绝"插件不在 HEAD"的情况）；
+- 浏览器 half 由 Host 缓存字节，改完要关/开插件条目（⌘R 无效）；
+- 工具 schema 不在插件可见的数据里（需要 Host half 读 `request/header`）。

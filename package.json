@@ -4,8 +4,11 @@
   "type": "module",
   "description": "DSH plugin collection: a GitHub-hosted plugin market plus the plugins themselves",
   "scripts": {
+    "sync": "node scripts/sync-from.mjs",
+    "sync:check": "node scripts/sync-from.mjs --check",
     "market": "node scripts/market-index.mjs",
     "market:check": "node scripts/market-index.mjs --check",
-    "check": "node scripts/check.mjs"
+    "check": "node scripts/check.mjs",
+    "verify": "node scripts/verify-market.mjs --install"
   }
 }
