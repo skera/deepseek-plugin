@@ -79,6 +79,13 @@ git add market/index.json && git commit -m "chore(market): index 1.6.9" && git p
 node scripts/verify-market.mjs --install
 ```
 
+`verify-market.mjs` 用的是 PATH 上的 `pnpm`；如果像 DSH 自带运行时那样没有全局 pnpm，用 `DSH_PNPM` 指定：
+
+```bash
+export DSH_PNPM="$DSH_NODE_EXECUTABLE $DSH_RUNTIME/pnpm/bin/pnpm.mjs"
+node scripts/verify-market.mjs --install
+```
+
 `npm run market` 会拒绝"插件还没进 commit"的情况（否则索引指向一个不含插件的 commit）。
 
 ## 用户侧：四种安装模式

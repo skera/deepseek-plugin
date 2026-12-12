@@ -54,7 +54,8 @@ if (withInstall) {
   try {
     for (const { name, version, target } of targets) {
       console.log(`  installing ${name}@${version} …`)
-      execFileSync('pnpm', ['add', '--ignore-scripts', target.spec], {
+      const pnpm = (process.env.DSH_PNPM ?? 'pnpm').split(' ').filter(Boolean)
+      execFileSync(pnpm[0], [...pnpm.slice(1), 'add', '--ignore-scripts', target.spec], {
         cwd: dir,
         stdio: 'pipe',
         env: { ...process.env, npm_config_registry: target.registry ?? process.env.npm_config_registry ?? 'https://registry.npmjs.org/' },
