@@ -3470,7 +3470,7 @@ window.__ModuleLoader__.load({
                   'section',
                   { className: 'tg-section' },
                   h('div', { className: 'tg-section__label' }, t('label.content')),
-                  h('div', { className: 'tg-text' }, block.text || '—'),
+                  h('div', { className: 'tg-md' }, renderMarkdown(block.text || '—')),
                 ),
                 h(
                   'div',
@@ -3849,8 +3849,8 @@ h5.tg-md__h,h6.tg-md__h{font-size:12.5px;}
             name: 'conversation.view',
             id: 'think-graph',
             // Bumped alongside a bundle revision so a live page can be checked
-            // for freshness through Slot inspection (order 61 = this build).
-            order: 61,
+            // for freshness through Slot inspection (order 62 = this build).
+            order: 62,
             locale: NS,
             label: () => t('view.label'),
             inject: sessionId => {
