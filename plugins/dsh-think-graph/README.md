@@ -26,8 +26,9 @@ Every model round is exactly one node. A round node carries what that round was
 doing and where it sent the next round, read top to bottom as
 goal → thinking → decision → evidence:
 
-- **goal** – the intent of the round, taken from its reasoning or from the tools
-  it decided to use;
+- **goal** – the problem this round is settling, not the action it performs: the
+  reasoning's first need/question sentence, else the question its tool calls answer
+  ("settle what package.json contains"), else its opening sentence;
 - **thinking** – the reasoning text, three lines on the card and complete in the
   inspector, so the judgement is what you see first;
 - **direction** (`→`) – the decision this round made for the next one: the next

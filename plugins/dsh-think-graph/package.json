@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-think-graph",
-  "version": "1.6.9",
+  "version": "1.6.10",
   "private": true,
   "description": "Thinking-graph session view for the DeepSeek Harness Web GUI: renders each turn's reasoning, tool calls and answers as a layered operator graph.",
   "type": "module",

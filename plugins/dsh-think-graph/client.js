@@ -153,11 +153,26 @@ window.__ModuleLoader__.load({
       'node.errorFallback': 'Unknown error',
       'node.inputEmpty': '(empty message)',
       'node.steeringEmpty': '(empty interjection)',
+      'goal.problem.read': 'Settle what {target} actually contains',
+      'goal.problem.search': 'Confirm how {query} is used in the code',
+      'goal.problem.command': 'Check whether {command} behaves as expected',
+      'goal.problem.web': 'Find out what {query} really is',
+      'goal.problem.webFetch': 'Understand what {url} says',
+      'goal.problem.edit': 'Make {target} do what the step needs',
+      'goal.problem.todo': 'Re-align what this turn is working towards',
+      'goal.problem.goal': 'Decide what this Session should achieve',
+      'goal.problem.skill': 'Get the {name} procedure right',
+      'goal.problem.present': 'Hand the result to the person',
+      'goal.problem.ask': 'Settle the choice with the person',
+      'goal.problem.delegate': 'Reach the part that needs deeper digging',
+      'goal.problem.delegateTask': 'Settle “{task}”',
+      'goal.problem.delegateNamed': 'Settle what {agent} has to dig out',
+      'goal.problem.generic': 'Work out the {tool} side of the problem',
+      'goal.problem.join': '; ',
       'goal.input': 'Understand the request and fix the goal of this turn',
       'goal.steering': 'Take in the user’s correction and adjust course',
       'goal.answer': 'Form and deliver the final conclusion',
       'goal.round': 'Advance the judgement one step',
-      'goal.roundTools': 'Decide how to use {tools}',
       'goal.error': 'Report why the turn failed',
       'goal.compaction': 'Compact the context to free the window',
       'goal.tool.read': 'Read {target}',
@@ -319,11 +334,26 @@ window.__ModuleLoader__.load({
       'node.errorFallback': '未知错误',
       'node.inputEmpty': '（空消息）',
       'node.steeringEmpty': '（空插话）',
+      'goal.problem.read': '弄清楚 {target} 里究竟有什么',
+      'goal.problem.search': '确认 {query} 在代码中的位置与用法',
+      'goal.problem.command': '验证 {command} 的结果是否符合预期',
+      'goal.problem.web': '查清 {query} 到底是什么',
+      'goal.problem.webFetch': '搞清楚 {url} 在讲什么',
+      'goal.problem.edit': '让 {target} 达到这一步需要的样子',
+      'goal.problem.todo': '重新对齐这一轮要解决的问题',
+      'goal.problem.goal': '确定这个会话要达成什么',
+      'goal.problem.skill': '把 {name} 的做法弄对',
+      'goal.problem.present': '把结果交到人手里',
+      'goal.problem.ask': '把选择确定下来',
+      'goal.problem.delegate': '搞清需要深挖的那一块',
+      'goal.problem.delegateTask': '搞清「{task}」这件事',
+      'goal.problem.delegateNamed': '搞清 {agent} 要挖出来的东西',
+      'goal.problem.generic': '处理 {tool} 这一侧的问题',
+      'goal.problem.join': '；',
       'goal.input': '理解请求，确定这一轮要达成的目标',
       'goal.steering': '接收用户补充的信息并修正方向',
       'goal.answer': '形成并交付最终结论',
       'goal.round': '推进一步判断',
-      'goal.roundTools': '决定如何调用 {tools}',
       'goal.error': '说明这一轮失败的原因',
       'goal.compaction': '压缩上下文以腾出窗口',
       'goal.tool.read': '读取 {target}',
@@ -495,17 +525,118 @@ window.__ModuleLoader__.load({
 
 
     /** First sentence of a reasoning block, used as the step's stated goal. */
-    function goalFromThinking(text) {
+    /** Markers that make a sentence read as a problem or intent rather than an action. */
+    const PROBLEM_MARKERS = /需要|要解决|搞清楚|弄清|确认|判断|是否|为了|希望|避免|保证|问题|排查|验证|目标|打算|准备/
+
+    function sentencesOf(text) {
       const value = String(text || '')
         .replace(/[`*_>#]/g, ' ')
         .replace(/^\s*[-+*\d.、)）]+\s*/gm, '')
         .replace(/\s+/g, ' ')
         .trim()
-      if (!value) return ''
-      const match = value.match(/^(.{4,90}?[。！？!?.;；:：])(?:\s|$)/)
-      const sentence = match ? match[1] : value.slice(0, 58)
-      return sentence.replace(/[。．.,，;；:：\s]+$/, '')
+      if (!value) return []
+      return value
+        .split(/(?<=[。！？!?；;])/u)
+        .map(part => part.trim())
+        .filter(part => part.length > 0)
     }
+
+    /**
+     * The sentence that frames what the step is trying to settle — a need, a
+     * question or an intent. Reading an action ("read a file") tells a reader
+     * nothing about why the step exists, so actions are only used as a fallback.
+     */
+    function problemFromThinking(text) {
+      for (const sentence of sentencesOf(text)) {
+        if (!PROBLEM_MARKERS.test(sentence)) continue
+        return sentence.replace(/[。．.,，;；:：\s]+$/, '').slice(0, 80)
+      }
+      return ''
+    }
+
+    /** First sentence, used only when nothing frames a problem. */
+    function openingFromThinking(text) {
+      const first = sentencesOf(text)[0]
+      return first ? first.replace(/[。．.,，;；:：\s]+$/, '').slice(0, 64) : ''
+    }
+
+    /** Restate one tool call as the question it answers, not as the action it performs. */
+    function problemForCall(name, argsRaw, t) {
+      const args = parseJson(argsRaw) || {}
+      const pick = key => (typeof args[key] === 'string' ? args[key] : '')
+      const path = pick('file_path') || pick('path')
+      const target = baseName(path) || path
+      switch (name) {
+        case 'read':
+          return fmt(t('goal.problem.read'), { target: target || '?' })
+        case 'grep':
+        case 'glob':
+          return fmt(t('goal.problem.search'), { query: pick('pattern') || '?' })
+        case 'bash':
+        case 'pwsh':
+          return fmt(t('goal.problem.command'), {
+            command: clampText((pick('command') || '').split('\n')[0], 34) || '?',
+          })
+        case 'web_search':
+          return fmt(t('goal.problem.web'), {
+            query: clampText(
+              Array.isArray(args.queries) ? args.queries.join(' / ') : pick('query'),
+              34,
+            ) || '?',
+          })
+        case 'web_fetch':
+          return fmt(t('goal.problem.webFetch'), { url: clampText(pick('url'), 40) || '?' })
+        case 'write':
+        case 'edit':
+        case 'apply_patch':
+        case 'str_replace_editor':
+          return fmt(t('goal.problem.edit'), { target: target || '?' })
+        case 'todo_write':
+          return t('goal.problem.todo')
+        case 'create_goal':
+        case 'update_goal':
+          return t('goal.problem.goal')
+        case 'skill':
+          return fmt(t('goal.problem.skill'), { name: pick('name') || '?' })
+        case 'present':
+          return t('goal.problem.present')
+        case 'ask_user_question':
+          return t('goal.problem.ask')
+        case 'subagent':
+        case 'subagent_fork':
+        case 'spawn_teammate':
+        case 'workflow': {
+          const task = typeof args.prompt === 'string'
+            ? args.prompt
+            : typeof args.task === 'string'
+              ? args.task
+              : typeof args.description === 'string'
+                ? args.description
+                : ''
+          if (task.trim()) {
+            return fmt(t('goal.problem.delegateTask'), { task: clampText(task, 30) })
+          }
+          const agent = typeof args.name === 'string' ? args.name : typeof args.agent === 'string' ? args.agent : ''
+          return agent
+            ? fmt(t('goal.problem.delegateNamed'), { agent })
+            : t('goal.problem.delegate')
+        }
+        default:
+          return fmt(t('goal.problem.generic'), { tool: name || '?' })
+      }
+    }
+
+    /** Up to two tool-derived problems, joined so the card stays one line. */
+    function problemFromCalls(calls, t) {
+      const parts = []
+      for (const call of calls) {
+        if (parts.length >= 2) break
+        const problem = problemForCall(call.name, call.argsRaw, t)
+        if (problem) parts.push(problem)
+      }
+      return parts.join(t('goal.problem.join'))
+    }
+
 
     function usageText(usage, t) {
       if (!usage || typeof usage !== 'object') return ''
@@ -856,12 +987,10 @@ window.__ModuleLoader__.load({
           const thought = parts.reasoning
           const goal = answered
             ? t('goal.answer')
-            : goalFromThinking(thought) ||
-              (parts.calls.length
-                ? fmt(t('goal.roundTools'), {
-                    tools: parts.calls.map(call => call.name || '?').join(', '),
-                  })
-                : t('goal.round'))
+            : problemFromThinking(thought) ||
+              (parts.calls.length ? problemFromCalls(parts.calls, t) : '') ||
+              openingFromThinking(thought) ||
+              t('goal.round')
           const step = data.step === undefined ? '?' : data.step
           const calls = parts.calls.map((call, index) => ({
             callId: call.callId || `call-${seq}-${index}`,
@@ -952,7 +1081,7 @@ window.__ModuleLoader__.load({
               kind: 'round',
               segment,
               title: name,
-              goal: describeTool(name, argsRaw, t).goal,
+              goal: problemForCall(name, argsRaw, t),
               thought: '',
               calls: [fallback],
               statusLabel: settled ? '' : t('status.running'),
@@ -3849,8 +3978,8 @@ h5.tg-md__h,h6.tg-md__h{font-size:12.5px;}
             name: 'conversation.view',
             id: 'think-graph',
             // Bumped alongside a bundle revision so a live page can be checked
-            // for freshness through Slot inspection (order 62 = this build).
-            order: 62,
+            // for freshness through Slot inspection (order 63 = this build).
+            order: 63,
             locale: NS,
             label: () => t('view.label'),
             inject: sessionId => {
