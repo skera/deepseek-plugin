@@ -155,7 +155,7 @@ window.__ModuleLoader__.load({
       'node.steeringEmpty': '(empty interjection)',
       'goal.problem.read': 'Settle what {target} actually contains',
       'goal.problem.search': 'Confirm how {query} is used in the code',
-      'goal.problem.command': 'Check whether {command} behaves as expected',
+      'goal.problem.command': 'See what {command} reports',
       'goal.problem.web': 'Find out what {query} really is',
       'goal.problem.webFetch': 'Understand what {url} says',
       'goal.problem.edit': 'Make {target} do what the step needs',
@@ -336,7 +336,7 @@ window.__ModuleLoader__.load({
       'node.steeringEmpty': '（空插话）',
       'goal.problem.read': '弄清楚 {target} 里究竟有什么',
       'goal.problem.search': '确认 {query} 在代码中的位置与用法',
-      'goal.problem.command': '验证 {command} 的结果是否符合预期',
+      'goal.problem.command': '看看 {command} 跑出来的结果',
       'goal.problem.web': '查清 {query} 到底是什么',
       'goal.problem.webFetch': '搞清楚 {url} 在讲什么',
       'goal.problem.edit': '让 {target} 达到这一步需要的样子',
@@ -526,7 +526,14 @@ window.__ModuleLoader__.load({
 
     /** First sentence of a reasoning block, used as the step's stated goal. */
     /** Markers that make a sentence read as a problem or intent rather than an action. */
-    const PROBLEM_MARKERS = /需要|要解决|搞清楚|弄清|确认|判断|是否|为了|希望|避免|保证|问题|排查|验证|目标|打算|准备/
+    const PROBLEM_MARKERS = /需要|要解决|搞清楚|弄清|确认|确保|判断|是否|为了|希望|避免|保证|问题|排查|验证|目标|打算|准备/
+
+    /** Leading filler that says nothing about the step's problem. */
+    const DISCOURSE = /^(?:好(?:的|吧)?|那么|接下来|现在|然后|我们|我来|我先|接着|所以|因此|不过|但是)[，,、：:\s]*/
+
+    function tidyClause(text) {
+      return text.replace(DISCOURSE, '').replace(/[吧呢啊呀]+$/u, '').trim()
+    }
 
     function sentencesOf(text) {
       const value = String(text || '')
@@ -549,7 +556,7 @@ window.__ModuleLoader__.load({
     function problemFromThinking(text) {
       for (const sentence of sentencesOf(text)) {
         if (!PROBLEM_MARKERS.test(sentence)) continue
-        return sentence.replace(/[。．.,，;；:：\s]+$/, '').slice(0, 80)
+        return tidyClause(sentence.replace(/[。．.,，;；:：\s]+$/, '')).slice(0, 80)
       }
       return ''
     }
@@ -557,7 +564,7 @@ window.__ModuleLoader__.load({
     /** First sentence, used only when nothing frames a problem. */
     function openingFromThinking(text) {
       const first = sentencesOf(text)[0]
-      return first ? first.replace(/[。．.,，;；:：\s]+$/, '').slice(0, 64) : ''
+      return first ? tidyClause(first.replace(/[。．.,，;；:：\s]+$/, '')).slice(0, 64) : ''
     }
 
     /** Restate one tool call as the question it answers, not as the action it performs. */
@@ -988,8 +995,8 @@ window.__ModuleLoader__.load({
           const goal = answered
             ? t('goal.answer')
             : problemFromThinking(thought) ||
-              (parts.calls.length ? problemFromCalls(parts.calls, t) : '') ||
               openingFromThinking(thought) ||
+              (parts.calls.length ? problemFromCalls(parts.calls, t) : '') ||
               t('goal.round')
           const step = data.step === undefined ? '?' : data.step
           const calls = parts.calls.map((call, index) => ({
@@ -3978,8 +3985,8 @@ h5.tg-md__h,h6.tg-md__h{font-size:12.5px;}
             name: 'conversation.view',
             id: 'think-graph',
             // Bumped alongside a bundle revision so a live page can be checked
-            // for freshness through Slot inspection (order 63 = this build).
-            order: 63,
+            // for freshness through Slot inspection (order 64 = this build).
+            order: 64,
             locale: NS,
             label: () => t('view.label'),
             inject: sessionId => {
