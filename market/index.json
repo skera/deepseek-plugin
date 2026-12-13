@@ -49,12 +49,12 @@
       },
       "versions": [
         {
-          "version": "1.6.9",
-          "publishTimestamp": 1797170421,
+          "version": "1.6.10",
+          "publishTimestamp": 1797190468,
           "source": {
             "type": "git",
             "url": "https://github.com/skera/deepseek-plugin",
-            "commit": "1fb150587555854dbf990d7e3554168d6cb959a3",
+            "commit": "2dcaf05ba741284695b7eb12d3a2f849f28fabd3",
             "path": "plugins/dsh-think-graph"
           },
           "engines": {}
