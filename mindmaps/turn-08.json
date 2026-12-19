@@ -1,0 +1,37 @@
+{
+  "title": "第 8 轮 · 改了插件页面不更新",
+  "question": "重启无效，怎么刷新呢？组合键也没用",
+  "idea": "不是页面缓存的问题，而是 Host 把 bundle 字节缓存在内存里，首次请求之后就一直复用",
+  "branches": [
+    {
+      "title": "现象与困惑",
+      "items": [
+        "改完 client.js，重启桌面壳、⌘R、⌘⇧R 都不见效",
+        "页面拿到的是旧版本 bundle，但文件时间明明变了"
+      ]
+    },
+    {
+      "title": "定位根因",
+      "items": [
+        "读 dsh-client-modules：记录上的 Held buffer 持有首次读到的字节",
+        "bundle URL 带 immutable 缓存 + ETag 是请求路径而非内容",
+        "所以刷新和重启都不会让 Host 重新读文件"
+      ]
+    },
+    {
+      "title": "解法",
+      "items": [
+        "通过 plugin_manager 把插件条目关掉再打开，触发 recompose",
+        "入口重启 → 重新读取 bundle → 页面 HMR 拿到新模块",
+        "slot 的 order 作为构建版本标记，用来确认新构建已生效"
+      ]
+    },
+    {
+      "title": "沉淀下来的约定",
+      "items": [
+        "以后每次改完 = 关/开插件条目，不用重启也不用刷新",
+        "验证通过 Slots.listSubTree 看 conversation.view 占位者的 order"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "title": "第 58 轮 · 上下文右栏改 Markdown",
+  "question": "将上下文中每条信息的右侧栏目内容，采用 markdown 渲染",
+  "idea": "不新写渲染器，把块面板正文从纯文本换成已有的 renderMarkdown，样式用同一套 .tg-md",
+  "branches": [
+    {
+      "title": "先看现状",
+      "items": [
+        "右栏块面板（user / assistant / tool / harness / 输出）正文用 .tg-text 纯文本",
+        "「思考」板块已有 renderMarkdown + .tg-md 样式可复用"
+      ]
+    },
+    {
+      "title": "改动",
+      "items": [
+        "block.text 包进 .tg-md，走 renderMarkdown",
+        "数据与布局都不动，只改渲染层"
+      ]
+    },
+    {
+      "title": "验证",
+      "items": [
+        "新增断言：块面板必须调用 renderMarkdown(block.text)",
+        "模型 / 布局 / 渲染 / 157 条文案键全部通过"
+      ]
+    },
+    {
+      "title": "发布",
+      "items": [
+        "sync → check → commit 1fb1505 → push",
+        "重新生成 market 索引并钉到该 commit",
+        "verify --install 真实安装 1.6.9 通过"
+      ]
+    }
+  ]
+}
